@@ -1,0 +1,13 @@
+# Publish only these reviewed files. All game assets and local logs stay private.
+/*
+!/.gitignore
+!/README.md
+!/tools/
+/tools/*
+!/tools/analyze_log.py
+!/tests/
+/tests/*
+!/tests/test_analyze_log.py
+!/evidence/
+/evidence/*
+!/evidence/initial-observations.md
