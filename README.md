@@ -12,6 +12,8 @@ A reproducible investigation of **Mobile Suit Gundam UC (BLJS10154)** on the off
 - Changing PPU LLVM to the static interpreter and temporarily removing savedata did not establish a working boot.
 - Android ARMSX3 on another handheld with related private data has been playable; this is **not** a same-device, same-file-hash A/B comparison.
 
+**New controlled reproductions:** with the official `0.0.44-20787` Linux ARM64 binary, SPU LLVM exits with host `SIGTRAP` roughly 13 seconds after launch, even on a game copy with 114 translated assets restored to their verified original hashes and no installed DLC; the whole copy has not yet been proven byte-identical to the disc. The emulator log stops during SPU initialization before a guest VM fault. Temporarily using SPU static interpreter avoided that host exit during a 100-second observation, but the screen stayed black. See [evidence/initial-observations.md](evidence/initial-observations.md) for individual cases and restoration checks. **This host exit and the older guest `0x44` freeze must not be treated as one demonstrated cause.**
+
 **Root cause unknown.** Proximity of the fault to DLC enumeration does not prove that EDAT decryption or a DLC file is defective. The `0x44` address is guest memory, not by itself evidence of a host ARM64 null-pointer bug.
 
 ## Reproduce with your own lawful copy
@@ -24,9 +26,11 @@ A reproducible investigation of **Mobile Suit Gundam UC (BLJS10154)** on the off
 ## Investigation gates
 
 - [x] Reproduced guest-memory read fault on three ARM64 builds (earlier sessions).
-- [ ] Preserve full fresh logs and thread context on a controlled baseline run.
-- [ ] Separate update metadata/EBOOT from DLC; narrow the smallest fault-triggering group without changing the original game data.
-- [ ] Compare unmodified private game/DLC baseline with patched build (only if both can be verified and run).
+- [x] Preserve fresh private logs on controlled baseline and clean-disc-only runs; distinguish host SIGTRAP from older guest VM fault.
+- [x] Reproduce host SIGTRAP after removing installed DLC, using original game assets on a separate copy (114 original files hash-verified).
+- [ ] Determine native crash backtrace; test whether the 32-GiB mmap refusal under Linux overcommit mode 0 is relevant.
+- [ ] Reproduce/minimize the older guest 0x44 freeze separately; separate update metadata/EBOOT from DLC if it recurs.
+- [ ] Compare unmodified private game/DLC baseline with patched build for any game-level fault after host crash is resolved.
 - [ ] Determine whether the first invalid pointer originates in guest code, RPCS3 syscall behavior or a CPU/SPU implementation difference.
 - [ ] Implement and test one justified fix; verify title screen, save load, a mission and extended play independently.
 
